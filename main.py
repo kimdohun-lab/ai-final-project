@@ -37,11 +37,34 @@ def 정제(행들, 설정):
             버림["수치가 비어 있음"] += 1
             continue
 
-        try:
-            값 = int(원값)
-        except ValueError:
-            버림["숫자가 아님"] += 1
-            continue
+        문자값 = 원값.strip()
+
+        if "~" in 문자값:
+            try:
+                시작_str, 종료_str = 문자값.split("~", 1)
+                시1, 분1 = map(int, 시작_str.strip().split(":"))
+                시2, 분2 = map(int, 종료_str.strip().split(":"))
+
+                if not (0 <= 시1 <= 23 and 0 <= 분1 <= 59 and 0 <= 시2 <= 23 and 0 <= 분2 <= 59):
+                    raise ValueError("잘못된 시각")
+
+                시작_분 = 시1 * 60 + 분1
+                종료_분 = 시2 * 60 + 분2
+                if 종료_분 < 시작_분:
+                    종료_분 += 24 * 60
+
+                차이_시간 = (종료_분 - 시작_분) / 60
+                값 = int(차이_시간) if 차이_시간.is_integer() else 차이_시간
+            except (ValueError, AttributeError):
+                버림["숫자가 아님"] += 1
+                continue
+        else:
+            try:
+                실수값 = float(문자값)
+                값 = int(실수값) if 실수값.is_integer() else 실수값
+            except ValueError:
+                버림["숫자가 아님"] += 1
+                continue
 
         if 값 < 0 or 값 > 설정["최댓값"]:
             버림["범위 밖"] += 1
